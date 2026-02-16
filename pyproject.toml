@@ -1,0 +1,41 @@
+[project]
+name = "nvson"
+authors = [{ name = "Thomas Vandal", email = "thomas.vandal@umontreal.ca" }]
+description = "Créateur de playlist nouveaux sons"
+readme = "README.md"
+requires-python = ">=3.10,<=3.14"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dynamic = ["version"]
+dependencies = [
+  "requests",
+  "beautifulsoup4",
+  "spotipy",
+]
+
+[project.optional-dependencies]
+tests = ["pytest"]
+
+[project.scripts]
+nvson = "nvson.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/vandalt/nvson"
+Issues = "https://github.com/vandalt/nvson"
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/nvson/_version.py"
