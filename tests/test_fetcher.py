@@ -1,5 +1,5 @@
 import pytest
-import socket
+import requests
 
 from bs4 import BeautifulSoup
 from nvson import fetcher
@@ -7,9 +7,9 @@ from nvson import fetcher
 
 def has_network():
     try:
-        socket.create_connection(("1.1.1.1", 53), timeout=3)
+        requests.get("https://www.google.com", timeout=3)
         return True
-    except OSError:
+    except Exception:
         return False
 
 
