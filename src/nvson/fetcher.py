@@ -60,7 +60,9 @@ def parse_episodes(main_html: str) -> list[str]:
     return sorted(links)
 
 
-def fetch_episodes(max_pages: int | None = None, max_episodes: int | None = None) -> list[str]:
+def fetch_episodes(
+    max_pages: int | None = None, max_episodes: int | None = None
+) -> list[str]:
     """Fetch episodes from all pages using pageNumber parameter"""
 
     # Get first page to determine total pages

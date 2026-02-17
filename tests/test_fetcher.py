@@ -89,15 +89,18 @@ def test_extract_song_data(li_html, expected_first_song):
 
 @pytest.mark.skipif(not has_network(), reason="requires network connection")
 def test_fetch_episodes():
-    episodes = fetcher.fetch_episodes()
-    episodes = fetcher.fetch_episodes()
+    response = requests.get(fetcher.NOUVEAUX_SONS_URL)
+
+    ep_per_page = 5
 
     # There should be a lot of episodes by default
-    # assert len(episodes) > 100
+    episodes = fetcher.fetch_episodes()
+    total_pages = fetcher.get_total_pages(response.text)
+    assert (total_pages - 1) * ep_per_page < len(episodes) <= total_pages * ep_per_page
 
     # First page should have 5 episodes
     episodes = fetcher.fetch_episodes(max_pages=1)
-    assert len(episodes) == 5
+    assert len(episodes) == ep_per_page
 
     # Check that we can recover number of episodes that splits pages
     episodes = fetcher.fetch_episodes(max_episodes=12)
