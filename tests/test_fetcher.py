@@ -1,8 +1,12 @@
 import pytest
 import requests
+from pathlib import Path
 
 from bs4 import BeautifulSoup
 from nvson import fetcher
+
+
+TEST_DATA_DIR = Path(__file__).parent / "data"
 
 
 def has_network():
@@ -15,22 +19,21 @@ def has_network():
 
 @pytest.fixture
 def main_html():
-    # TODO: Best way to reference test data path?
-    with open("tests/data/main_page.html") as f:
+    with open(TEST_DATA_DIR / "main_page.html") as f:
         html = f.read()
     return html
 
 
 @pytest.fixture
 def episode_html():
-    with open("tests/data/episode_1095691_9_fevrier_2016_page.html") as f:
+    with open(TEST_DATA_DIR / "episode_1095691_9_fevrier_2016_page.html") as f:
         html = f.read()
     return html
 
 
 @pytest.fixture
 def li_html():
-    with open("tests/data/example_li.html") as f:
+    with open(TEST_DATA_DIR / "example_li.html") as f:
         html = f.read()
     return html
 
