@@ -1,13 +1,15 @@
 import os
 
-import spotipy
+from spotipy import Spotify
 from spotipy.oauth2 import SpotifyClientCredentials
 
 
-def init_spotify_client():
+def init_spotify_client(config: dict):
     """Initialize Spotify client with credentials from environment variables"""
-    client_id = os.getenv("SPOTIFY_CLIENT_ID")
-    client_secret = os.getenv("SPOTIFY_CLIENT_SECRET")
+    id_var = "SPOTIFY_CLIENT_ID"
+    secret_var = "SPOTIFY_CLIENT_SECRET"
+    client_id = config.get(id_var, os.getenv(id_var))
+    client_secret = config.get(secret_var, os.getenv(secret_var))
 
     if not client_id or not client_secret:
         raise ValueError(
@@ -17,22 +19,19 @@ def init_spotify_client():
     credentials = SpotifyClientCredentials(
         client_id=client_id, client_secret=client_secret
     )
-    return spotipy.Spotify(client_credentials_manager=credentials)
+    return Spotify(client_credentials_manager=credentials)
 
 
-def search_song_on_spotify(song_data, spotify_client=None):
+def search_song_on_spotify(song_data: dict, spotify_client: Spotify):
     """Search for a single song on Spotify and return the best match
 
     Args:
         song_data: Dictionary with keys 'title', 'artists', optionally 'album'
-        spotify_client: Optional Spotify client instance
+        spotify_client: Spotify client instance
 
     Returns:
         Dictionary with Spotify track info or None if not found
     """
-    if spotify_client is None:
-        spotify_client = init_spotify_client()
-
     title = song_data.get("title", "")
     artists = song_data.get("artists", "")
     album = song_data.get("album", "")
