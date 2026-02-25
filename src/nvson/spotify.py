@@ -1,7 +1,7 @@
 import os
 
 from spotipy import Spotify
-from spotipy.oauth2 import SpotifyOAuth
+from spotipy.oauth2 import SpotifyOAuth, SpotifyClientCredentials
 
 
 class SpotifyManager:
@@ -19,10 +19,12 @@ class SpotifyManager:
         id_var = "SPOTIFY_CLIENT_ID"
         secret_var = "SPOTIFY_CLIENT_SECRET"
         redirect_var = "SPOTIFY_REDIRECT_URI"
-        
+
         client_id = config.get(id_var, os.getenv(id_var))
         client_secret = config.get(secret_var, os.getenv(secret_var))
-        redirect_uri = config.get(redirect_var, os.getenv(redirect_var, "http://localhost:8888/callback"))
+        redirect_uri = config.get(
+            redirect_var, os.getenv(redirect_var, "http://127.0.0.1:8888/callback")
+        )
 
         if not client_id or not client_secret:
             raise ValueError(
@@ -35,11 +37,10 @@ class SpotifyManager:
                 client_id=client_id,
                 client_secret=client_secret,
                 redirect_uri=redirect_uri,
-                scope=scope
+                scope=scope,
             )
             self.client = Spotify(auth_manager=auth_manager)
         else:
-            from spotipy.oauth2 import SpotifyClientCredentials
             credentials = SpotifyClientCredentials(
                 client_id=client_id, client_secret=client_secret
             )
@@ -129,10 +130,7 @@ class SpotifyManager:
         """
         user_id = self.client.current_user()["id"]
         playlist = self.client.user_playlist_create(
-            user=user_id,
-            name=name,
-            public=public,
-            description=description
+            user=user_id, name=name, public=public, description=description
         )
         return playlist
 
@@ -148,10 +146,9 @@ class SpotifyManager:
         """
         if not song_data or "spotify_uri" not in song_data:
             raise ValueError("Invalid song data: must contain 'spotify_uri'")
-        
+
         result = self.client.playlist_add_items(
-            playlist_id=playlist_id,
-            items=[song_data["spotify_uri"]]
+            playlist_id=playlist_id, items=[song_data["spotify_uri"]]
         )
         return result
 
@@ -165,22 +162,23 @@ class SpotifyManager:
         Returns:
             Snapshot ID of the playlist after adding the tracks
         """
-        uris = [song["spotify_uri"] for song in songs_data if song and "spotify_uri" in song]
-        
+        uris = [
+            song["spotify_uri"] for song in songs_data if song and "spotify_uri" in song
+        ]
+
         if not uris:
             raise ValueError("No valid song URIs found in songs_data")
-        
+
         # Spotify API limits batch operations to 100 items
         batch_size = 100
         results = []
         for i in range(0, len(uris), batch_size):
-            batch = uris[i:i + batch_size]
+            batch = uris[i : i + batch_size]
             result = self.client.playlist_add_items(
-                playlist_id=playlist_id,
-                items=batch
+                playlist_id=playlist_id, items=batch
             )
             results.append(result)
-        
+
         return results
 
     def delete_playlist(self, playlist_id: str):
